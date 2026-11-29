@@ -41,6 +41,13 @@ jobs:
         if: matrix.rust == 'stable'
         run: cargo test --features ahash
 
+      - name: Run additional stable tests
+        if: matrix.rust == 'stable'
+        run: |
+          cargo test --no-default-features --features std,serde
+          cargo test --no-default-features --features std,ahash
+          cargo test --no-default-features --features ahash
+
       - name: Run tests (nightly)
         if: matrix.rust == 'nightly'
         run: cargo test --features ahash,nightly
@@ -67,6 +74,28 @@ jobs:
       - name: Run tests
         run: cross test --target ${{ matrix.target }} --features ahash
 
+  no-std:
+    name: no_std
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable with bare-metal target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: riscv32i-unknown-none-elf
+
+      - name: Test hosted library without default features
+        run: |
+          cargo test --no-default-features --features serde
+          cargo check --benches --no-default-features --features fxhash
+
+      - name: Check library without std
+        run: |
+          cargo check --lib --target riscv32i-unknown-none-elf --no-default-features
+          cargo check --lib --target riscv32i-unknown-none-elf --no-default-features --features fxhash
+          cargo check --lib --target riscv32i-unknown-none-elf --no-default-features --features rapidhash,serde
+
   clippy:
     name: Clippy
     runs-on: ubuntu-latest
@@ -79,7 +108,10 @@ jobs:
           components: clippy
 
       - name: Run clippy (stable)
-        run: cargo clippy --features ahash -- -D warnings
+        run: |
+          cargo clippy --features ahash -- -D warnings
+          cargo clippy --no-default-features -- -D warnings
+          cargo clippy --no-default-features --features serde -- -D warnings
 
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly

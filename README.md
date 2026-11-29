@@ -44,6 +44,74 @@ assert_eq!(set.len(), 2);
 
 SmallSet is implemented as a wrapper around SmallMap where the value is `()`, providing the same performance benefits for small collections of unique values.
 
+## `no_std` with `alloc`
+
+The `std` feature is enabled by default. To use `SmallMap` or `SmallSet` without `std`, disable the default features and choose a hasher supported by your target:
+
+```toml
+[dependencies]
+small-map = { version = "0.2", default-features = false, features = ["fxhash"] }
+```
+
+This provides `FxSmallMap` and `FxSmallSet`; `rapidhash` and `ahash` provide corresponding aliases:
+
+```rust
+use small_map::FxSmallMap;
+
+type MyMap<K, V> = FxSmallMap<32, K, V>;
+
+let mut map = MyMap::new();
+map.insert(1_u8, 2_u8);
+assert_eq!(map.get(&1), Some(&2));
+```
+
+An alias fixes its heap hasher (`SH`), but its inline hasher (`SI`) still follows the rapidhash → fxhash → ahash priority. For example, `FxSmallMap` uses rapidhash inline when rapidhash is enabled, and fxhash otherwise. To keep an exact `SI` across Cargo feature combinations, explicitly specify both hasher types and pass both builders to `with_hashers`, as in the custom example below.
+
+Without `std`, `SmallMap` and `SmallSet` do **not** choose an implicit heap or inline hasher type. To choose custom hashers, explicitly specify `SH` for heap storage and `SI` for inline storage, then pass their builders to `with_hashers` or `with_capacity_and_hashers`:
+
+```rust
+use rustc_hash::FxBuildHasher;
+use small_map::SmallMap;
+
+type MyMap<K, V> = SmallMap<32, K, V, FxBuildHasher, FxBuildHasher>;
+
+let mut map = MyMap::with_hashers(FxBuildHasher::default(), FxBuildHasher::default());
+map.insert(1_u8, 2_u8);
+assert_eq!(map.get(&1), Some(&2));
+```
+
+For custom hashers like this, also depend on the selected hasher crate directly. Heap and inline hashers have different roles and may be different types. Choose each based on your security, performance, and target requirements. Inline storage does not allocate. Growing beyond `N` spills to a `hashbrown::HashMap` and requires `alloc`; the final application must provide a global allocator when using that path.
+
+## Upgrading to 0.2.0
+
+The default configuration remains based on std and keeps `std::collections::hash_map::RandomState` as the heap hasher. If you use std, keep the `std` feature enabled, including with `default-features = false`:
+
+```toml
+[dependencies]
+small-map = { version = "0.2", default-features = false, features = ["std"] }
+```
+
+With `std`, inline hashing retains its existing rapidhash, fxhash, ahash, then std `RandomState` selection order. Existing default `SmallMap<N, K, V>` and `SmallSet<N, T>` declarations therefore stay valid in this configuration. Other hasher features do not replace std's heap-hasher default.
+
+### For `no_std`
+
+Use `default-features = false` and one of the supported hasher aliases, or explicit `SH` and `SI` parameters as shown above. There is no implicit foldhash or std `RandomState` fallback, so an omitted hasher in that configuration must be supplied by your code rather than by feature-dependent inference.
+
+### If your concrete heap type is std `RandomState`
+
+On a std-capable target, opting out of the other default features retains the conventional declarations:
+
+```rust
+use small_map::SmallSet;
+use std::collections::hash_map::RandomState;
+
+fn make_set() -> SmallSet<8, u32, RandomState> {
+    SmallSet::with_hasher(RandomState::new())
+}
+```
+
+This example requires small-map's `std` feature. On a std-capable host with that feature disabled, specify both hasher types explicitly, for example `SmallSet<8, u32, RandomState, RandomState>`; explicitly specified types stay fixed when other dependencies enable additional small-map features.
+
 ## Choosing N
 
 The choice of `N` involves a trade-off between inline storage benefits and struct size overhead:
