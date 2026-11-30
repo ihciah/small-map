@@ -3,7 +3,11 @@ name = "small-map"
 version = "0.2.0"
 edition = "2021"
 
-authors = ["ChiHai <ihciah@gmail.com>"]
+authors = [
+    "ChiHai <ihciah@gmail.com>",
+    "suikammd <suikalala@gmail.com>",
+    "hsqStephenZhang <stephenzhang666666@gmail.com>",
+]
 categories = ["data-structures"]
 description = "An inline SIMD accelerated hashmap designed for small amount of data."
 keywords = ["smallmap", "hashmap", "map", "simd", "smallvec"]
@@ -12,7 +16,7 @@ readme = "README.md"
 repository = "https://github.com/ihciah/small-map"
 
 [dependencies]
-hashbrown = { version = "0.16", features = [
+hashbrown = { version = "0.17", features = [
     "equivalent",
     "inline-more",
 ], default-features = false }
@@ -23,13 +27,13 @@ rustc-hash = { version = "2", default-features = false, optional = true }
 rapidhash = { version = "4", default-features = false, optional = true }
 
 [dev-dependencies]
-rand = { version = "0.9" }
+rand = { version = "0.10" }
 criterion = { version = "0.8", features = ["html_reports"] }
 serde_json = "1"
 
-micromap = "0.1"
+micromap = "0.3"
 tinymap = "0.4"
-litemap = "0.8.1"
+litemap = "0.8.3"
 rustc-hash = { version = "2", features = ["std"] }
 
 [target.'cfg(unix)'.dev-dependencies]

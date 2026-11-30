@@ -1218,7 +1218,7 @@ mod tests {
     use std::{cell::RefCell, collections::hash_map::RandomState, rc::Rc};
 
     use hashbrown::HashMap;
-    use rand::Rng;
+    use rand::RngExt;
 
     use crate::{SmallMap, DEFAULT_LINEAR_THRESHOLD};
 
