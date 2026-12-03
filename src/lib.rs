@@ -58,13 +58,13 @@ type DefaultHeapHasher = std::collections::hash_map::RandomState;
 mod macros;
 mod inline;
 mod raw;
-mod set;
+pub mod set;
 
 /// Re-exported from [`hashbrown`] for custom key equivalence lookups.
 ///
 /// Allows using a different type for lookups than the key type stored in the map.
 pub use hashbrown::Equivalent;
-pub use set::SmallSet;
+pub use set::{IntoIter as SetIntoIter, Iter as SetIter, SmallSet};
 
 #[cfg(feature = "serde")]
 mod serde;
