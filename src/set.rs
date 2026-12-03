@@ -7,8 +7,8 @@ use core::{
 };
 
 #[cfg(feature = "std")]
-use crate::{DefaultHeapHasher, DefaultInlineHasher};
-use crate::{Equivalent, SmallMap};
+use crate::map::SmallMap;
+use crate::{DefaultHeapHasher, DefaultInlineHasher, Equivalent};
 
 /// A hash set implemented as a [`SmallMap`] where the value is `()`.
 ///
@@ -656,7 +656,7 @@ impl<const N: usize, T, SH, SI, const LINEAR_THRESHOLD: usize>
 ///
 /// [`iter`]: HashSet::iter
 pub struct Iter<'a, const N: usize, T> {
-    inner: crate::Keys<'a, N, T, ()>,
+    inner: crate::map::Keys<'a, N, T, ()>,
 }
 
 impl<'a, const N: usize, T> Clone for Iter<'a, N, T> {
@@ -698,7 +698,7 @@ impl<const N: usize, T> FusedIterator for Iter<'_, N, T> {}
 ///
 /// [`into_iter`]: IntoIterator::into_iter
 pub struct IntoIter<const N: usize, T> {
-    inner: crate::IntoKeys<N, T, ()>,
+    inner: crate::map::IntoKeys<N, T, ()>,
 }
 
 impl<const N: usize, T> Iterator for IntoIter<N, T> {
