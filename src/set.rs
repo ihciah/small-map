@@ -7,8 +7,8 @@ use core::{
 };
 
 #[cfg(feature = "std")]
-use crate::{DefaultHeapHasher, DefaultInlineHasher};
-use crate::{Equivalent, SmallMap};
+use crate::map::SmallMap;
+use crate::{DefaultHeapHasher, DefaultInlineHasher, Equivalent};
 
 /// A hash set implemented as a [`SmallMap`] where the value is `()`.
 ///
@@ -649,9 +649,14 @@ impl<const N: usize, T, SH, SI, const LINEAR_THRESHOLD: usize>
     }
 }
 
-// Iterator types
+/// An iterator over the elements of a [`SmallSet`].
+///
+/// This `struct` is created by the `iter` method on `SmallSet`. See its
+/// documentation for more.
+///
+/// [`iter`]: HashSet::iter
 pub struct Iter<'a, const N: usize, T> {
-    inner: crate::Keys<'a, N, T, ()>,
+    inner: crate::map::Keys<'a, N, T, ()>,
 }
 
 impl<'a, const N: usize, T> Clone for Iter<'a, N, T> {
@@ -686,8 +691,14 @@ impl<const N: usize, T> ExactSizeIterator for Iter<'_, N, T> {
 
 impl<const N: usize, T> FusedIterator for Iter<'_, N, T> {}
 
+/// An owning iterator over the elements of a [`SmallSet`].
+///
+/// This `struct` is created by [`into_iter`] method on [`SmallSet`] (provided
+/// by the [`IntoIterator`] trait). See its documentation for more.
+///
+/// [`into_iter`]: IntoIterator::into_iter
 pub struct IntoIter<const N: usize, T> {
-    inner: crate::IntoKeys<N, T, ()>,
+    inner: crate::map::IntoKeys<N, T, ()>,
 }
 
 impl<const N: usize, T> Iterator for IntoIter<N, T> {
