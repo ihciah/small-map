@@ -12,8 +12,8 @@ use hashbrown::HashMap;
 
 use crate::inline::Inline;
 #[cfg(feature = "std")]
-use crate::DefaultHeapHasher;
-use crate::{DefaultInlineHasher, Equivalent, DEFAULT_LINEAR_THRESHOLD};
+use crate::{DefaultHeapHasher, DefaultInlineHasher};
+use crate::{Equivalent, DEFAULT_LINEAR_THRESHOLD};
 /// A hybrid map that stores data inline when small, and spills to heap when it grows.
 ///
 /// # Type Parameters

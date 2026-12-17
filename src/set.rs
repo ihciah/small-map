@@ -6,9 +6,9 @@ use core::{
     iter::FusedIterator,
 };
 
+use crate::{map::SmallMap, Equivalent};
 #[cfg(feature = "std")]
-use crate::map::SmallMap;
-use crate::{DefaultHeapHasher, DefaultInlineHasher, Equivalent};
+use crate::{DefaultHeapHasher, DefaultInlineHasher};
 
 /// A hash set implemented as a [`SmallMap`] where the value is `()`.
 ///
@@ -654,7 +654,7 @@ impl<const N: usize, T, SH, SI, const LINEAR_THRESHOLD: usize>
 /// This `struct` is created by the `iter` method on `SmallSet`. See its
 /// documentation for more.
 ///
-/// [`iter`]: HashSet::iter
+/// [`iter`]: SmallSet::iter
 pub struct Iter<'a, const N: usize, T> {
     inner: crate::map::Keys<'a, N, T, ()>,
 }
