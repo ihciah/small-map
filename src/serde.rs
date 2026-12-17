@@ -9,7 +9,7 @@ use serde::{
     Deserialize, Deserializer, Serialize, Serializer,
 };
 
-use crate::SmallMap;
+use crate::map::SmallMap;
 
 mod size_hint {
     use core::cmp;
@@ -99,7 +99,7 @@ mod tests {
     use core::hash::BuildHasherDefault;
     use std::{collections::hash_map::RandomState, hash::DefaultHasher};
 
-    use crate::SmallMap;
+    use crate::map::SmallMap;
 
     type TestHasher = BuildHasherDefault<DefaultHasher>;
     type TestMap = SmallMap<4, u32, u32, RandomState, TestHasher, 1>;
